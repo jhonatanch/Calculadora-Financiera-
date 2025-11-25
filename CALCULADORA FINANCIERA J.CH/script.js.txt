@@ -1,0 +1,130 @@
+// Calculadora de Interés Simple
+function calcularInteresSimple() {
+    const capital = parseFloat(document.getElementById('capitalSimple').value);
+    const tasa = parseFloat(document.getElementById('tasaSimple').value) / 100;
+    const tiempo = parseFloat(document.getElementById('tiempoSimple').value);
+    const unidad = document.getElementById('unidadTiempoSimple').value;
+
+    let tiempoAnos = tiempo;
+    if (unidad === 'meses') tiempoAnos = tiempo / 12;
+    if (unidad === 'dias') tiempoAnos = tiempo / 365;
+
+    const interes = capital * tasa * tiempoAnos;
+    const monto = capital + interes;
+
+    document.getElementById('interesSimple').textContent = `$${interes.toFixed(2)}`;
+    document.getElementById('montoSimple').textContent = `$${monto.toFixed(2)}`;
+    document.getElementById('gananciaSimple').textContent = `$${interes.toFixed(2)}`;
+
+    // Generar gráfico
+    generarGraficoSimple(capital, interes, monto);
+}
+
+// Calculadora de Interés Compuesto
+function calcularInteresCompuesto() {
+    const capital = parseFloat(document.getElementById('capitalCompuesto').value);
+    const tasa = parseFloat(document.getElementById('tasaCompuesto').value) / 100;
+    const tiempo = parseFloat(document.getElementById('tiempoCompuesto').value);
+    const unidad = document.getElementById('unidadTiempoCompuesto').value;
+    const frecuencia = parseInt(document.getElementById('frecuenciaCompuesto').value);
+
+    let tiempoAnos = tiempo;
+    if (unidad === 'meses') tiempoAnos = tiempo / 12;
+    if (unidad === 'dias') tiempoAnos = tiempo / 365;
+
+    const monto = capital * Math.pow(1 + tasa/frecuencia, frecuencia * tiempoAnos);
+    const interes = monto - capital;
+    const factor = monto / capital;
+
+    document.getElementById('montoCompuesto').textContent = `$${monto.toFixed(2)}`;
+    document.getElementById('interesCompuesto').textContent = `$${interes.toFixed(2)}`;
+    document.getElementById('gananciaCompuesto').textContent = `$${interes.toFixed(2)}`;
+    document.getElementById('factorCompuesto').textContent = `${factor.toFixed(2)}x`;
+
+    // Generar gráficos
+    generarGraficoCompuesto(capital, tasa, tiempoAnos, frecuencia);
+    generarGraficoComparacion(capital, tasa, tiempoAnos, frecuencia);
+}
+
+// Funciones de gráficos (simplificadas)
+function generarGraficoSimple(capital, interes, monto) {
+    const data = [{
+        values: [capital, interes],
+        labels: ['Capital Inicial', 'Interés Ganado'],
+        type: 'pie',
+        marker: {
+            colors: ['rgba(239, 68, 68, 0.8)', 'rgba(34, 197, 94, 0.8)']
+        }
+    }];
+    Plotly.newPlot('graficoSimple', data);
+}
+
+function generarGraficoCompuesto(capital, tasa, tiempo, frecuencia) {
+    const años = [];
+    const montos = [];
+    
+    for(let i = 0; i <= tiempo; i += tiempo/10) {
+        años.push(i.toFixed(1));
+        montos.push(capital * Math.pow(1 + tasa/frecuencia, frecuencia * i));
+    }
+    
+    const data = [{
+        x: años,
+        y: montos,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: {color: 'rgba(147, 51, 234, 0.8)', width: 3}
+    }];
+    Plotly.newPlot('graficoCompuesto', data);
+}
+
+function generarGraficoComparacion(capital, tasa, tiempo, frecuencia) {
+    const años = [];
+    const simple = [];
+    const compuesto = [];
+    
+    for(let i = 0; i <= tiempo; i += tiempo/10) {
+        años.push(i.toFixed(1));
+        simple.push(capital + (capital * tasa * i));
+        compuesto.push(capital * Math.pow(1 + tasa/frecuencia, frecuencia * i));
+    }
+    
+    const data = [
+        {
+            x: años,
+            y: simple,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Interés Simple',
+            line: {color: 'rgba(239, 68, 68, 0.8)', width: 3}
+        },
+        {
+            x: años,
+            y: compuesto,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Interés Compuesto',
+            line: {color: 'rgba(147, 51, 234, 0.8)', width: 3}
+        }
+    ];
+    Plotly.newPlot('graficoComparacion', data);
+}
+
+// Cambio de pestañas
+document.getElementById('tabSimple').addEventListener('click', function() {
+    document.getElementById('simpleSection').classList.remove('hidden');
+    document.getElementById('compuestoSection').classList.add('hidden');
+    this.classList.add('tab-active');
+    this.classList.remove('tab-inactive');
+    document.getElementById('tabCompuesto').classList.add('tab-inactive');
+    document.getElementById('tabCompuesto').classList.remove('tab-active');
+});
+
+document.getElementById('tabCompuesto').addEventListener('click', function() {
+    document.getElementById('simpleSection').classList.add('hidden');
+    document.getElementById('compuestoSection').classList.remove('hidden');
+    this.classList.add('tab-active');
+    this.classList.remove('tab-inactive');
+    document.getElementById('tabSimple').classList.add('tab-inactive');
+    document.getElementById('tabSimple').classList.remove('tab-active');
+});

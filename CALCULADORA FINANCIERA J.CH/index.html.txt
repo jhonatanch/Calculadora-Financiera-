@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Financiera Pro - Interés Simple y Compuesto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Nuevo fondo más bonito y moderno */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Patrón de fondo elegante */
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-card {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .tab-inactive {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        
+        .currency-symbol {
+            color: #00d2d3;
+            font-weight: 600;
+        }
+        
+        /* Efecto de brillo para el título */
+        .title-glow {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Animación de pulso para el botón */
+        .pulse-button {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+    </style>
+</head>
+<body class="gradient-bg bg-pattern min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header mejorado con autor -->
+        <header class="text-center mb-12">
+            <div class="flex items-center justify-center mb-4">
+                <i class="fas fa-calculator text-4xl text-white mr-4"></i>
+                <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent title-glow">
+                    Calculadora Financiera Pro
+                </h1>
+            </div>
+            <p class="text-white text-lg max-w-2xl mx-auto mb-4">
+                Calcula interés simple y compuesto con precisión profesional. Herramienta esencial para análisis financiero y toma de decisiones.
+            </p>
+            <!-- Nombre del autor con estilo -->
+            <div class="inline-flex items-center bg-white bg-opacity-20 rounded-full px-6 py-3 backdrop-blur-sm">
+                <i class="fas fa-user-edit mr-2 text-yellow-300"></i>
+                <span class="text-white font-semibold">Creado por: <span class="text-yellow-300">Jhonatan Chicaiza</span></span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs mejorados -->
+        <div class="flex justify-center mb-8">
+            <div class="glass-card rounded-xl p-1 flex space-x-2">
+                <button id="tabSimple" class="tab-active px-8 py-4 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                    <i class="fas fa-chart-line mr-3"></i>Interés Simple
+                </button>
+                <button id="tabCompuesto" class="tab-inactive px-8 py-4 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                    <i class="fas fa-chart-area mr-3"></i>Interés Compuesto
+                </button>
+            </div>
+        </div>
+
+        <!-- Interés Simple Section -->
+        <div id="simpleSection" class="space-y-8">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Input Form mejorado -->
+                <div class="glass-card rounded-2xl p-8 neon-glow">
+                    <h2 class="text-2xl font-bold mb-6 text-white">
+                        <i class="fas fa-calculator mr-3 text-red-300"></i>Calculadora Interés Simple
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-dollar-sign mr-2 text-green-300"></i>Capital Inicial (P)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 transform -translate-y-1/2 currency-symbol">$</span>
+                                <input type="number" id="capitalSimple" class="input-focus w-full pl-8 pr-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-red-300 focus:outline-none" placeholder="10000" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-percentage mr-2 text-yellow-300"></i>Tasa de Interés Anual (r)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="tasaSimple" class="input-focus w-full pr-8 pl-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-red-300 focus:outline-none" placeholder="5" step="0.01">
+                                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-300">%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-clock mr-2 text-purple-300"></i>Tiempo (t)
+                            </label>
+                            <div class="flex space-x-2">
+                                <input type="number" id="tiempoSimple" class="input-focus flex-1 px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-red-300 focus:outline-none" placeholder="2" step="0.01">
+                                <select id="unidadTiempoSimple" class="px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white focus:border-red-300 focus:outline-none">
+                                    <option value="años">Años</option>
+                                    <option value="meses">Meses</option>
+                                    <option value="dias">Días</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button onclick="calcularInteresSimple()" class="w-full bg-gradient-to-r from-red-400 to-pink-500 hover:from-red-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg pulse-button">
+                            <i class="fas fa-play mr-2"></i>Calcular Interés Simple
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Results mejorados -->
+                <div class="glass-card rounded-2xl p-8">
+                    <h3 class="text-xl font-bold mb-6 text-green-300">
+                        <i class="fas fa-chart-pie mr-2"></i>Resultados
+                    </h3>
+                    
+                    <div id="resultadosSimple" class="space-y-4">
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-red-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Interés Simple (I):</span>
+                                <span id="interesSimple" class="text-2xl font-bold text-red-300">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-green-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Monto Final (A):</span>
+                                <span id="montoSimple" class="text-2xl font-bold text-green-300">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-purple-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Ganancia Total:</span>
+                                <span id="gananciaSimple" class="text-2xl font-bold text-purple-300">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold mb-3 text-yellow-300">Fórmula Utilizada:</h4>
+                        <div class="bg-white bg-opacity-10 rounded-lg p-4 text-center">
+                            <code class="text-red-300 text-lg">I = P × r × t</code>
+                            <p class="text-sm text-gray-300 mt-2">Donde: I = Interés, P = Capital, r = Tasa, t = Tiempo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-xl font-bold mb-6 text-white">
+                    <i class="fas fa-chart-bar mr-2"></i>Visualización del Crecimiento
+                </h3>
+                <div id="graficoSimple" class="h-96"></div>
+            </div>
+        </div>
+
+        <!-- Interés Compuesto Section (similar improvements) -->
+        <div id="compuestoSection" class="space-y-8 hidden">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Input Form -->
+                <div class="glass-card rounded-2xl p-8 neon-glow">
+                    <h2 class="text-2xl font-bold mb-6 text-white">
+                        <i class="fas fa-chart-area mr-3 text-purple-300"></i>Calculadora Interés Compuesto
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-dollar-sign mr-2 text-green-300"></i>Capital Inicial (P)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 transform -translate-y-1/2 currency-symbol">$</span>
+                                <input type="number" id="capitalCompuesto" class="input-focus w-full pl-8 pr-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-purple-300 focus:outline-none" placeholder="10000" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-percentage mr-2 text-yellow-300"></i>Tasa de Interés Anual (r)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="tasaCompuesto" class="input-focus w-full pr-8 pl-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-purple-300 focus:outline-none" placeholder="5" step="0.01">
+                                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-300">%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-clock mr-2 text-purple-300"></i>Tiempo (t)
+                            </label>
+                            <div class="flex space-x-2">
+                                <input type="number" id="tiempoCompuesto" class="input-focus flex-1 px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white placeholder-gray-300 focus:border-purple-300 focus:outline-none" placeholder="2" step="0.01">
+                                <select id="unidadTiempoCompuesto" class="px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white focus:border-purple-300 focus:outline-none">
+                                    <option value="años">Años</option>
+                                    <option value="meses">Meses</option>
+                                    <option value="dias">Días</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-200">
+                                <i class="fas fa-sync-alt mr-2 text-blue-300"></i>Frecuencia de Capitalización (n)
+                            </label>
+                            <select id="frecuenciaCompuesto" class="input-focus w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-30 rounded-lg text-white focus:border-purple-300 focus:outline-none">
+                                <option value="1">Anual</option>
+                                <option value="2">Semestral</option>
+                                <option value="4">Trimestral</option>
+                                <option value="12">Mensual</option>
+                                <option value="365">Diaria</option>
+                            </select>
+                        </div>
+                        
+                        <button onclick="calcularInteresCompuesto()" class="w-full bg-gradient-to-r from-purple-400 to-pink-500 hover:from-purple-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg pulse-button">
+                            <i class="fas fa-play mr-2"></i>Calcular Interés Compuesto
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div class="glass-card rounded-2xl p-8">
+                    <h3 class="text-xl font-bold mb-6 text-green-300">
+                        <i class="fas fa-chart-pie mr-2"></i>Resultados
+                    </h3>
+                    
+                    <div id="resultadosCompuesto" class="space-y-4">
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-purple-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Monto Final (A):</span>
+                                <span id="montoCompuesto" class="text-2xl font-bold text-purple-300">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-blue-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Interés Ganado:</span>
+                                <span id="interesCompuesto" class="text-2xl font-bold text-blue-300">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-green-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Ganancia Total:</span>
+                                <span id="gananciaCompuesto" class="text-2xl font-bold text-green-300">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card bg-white bg-opacity-10 rounded-lg p-4 border-l-4 border-yellow-300">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-200">Factor de Crecimiento:</span>
+                                <span id="factorCompuesto" class="text-xl font-bold text-yellow-300">1.00x</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold mb-3 text-yellow-300">Fórmula Utilizada:</h4>
+                        <div class="bg-white bg-opacity-10 rounded-lg p-4 text-center">
+                            <code class="text-purple-300 text-lg">A = P(1 + r/n)^(nt)</code>
+                            <p class="text-sm text-gray-300 mt-2">Donde: A = Monto final, P = Capital, r = Tasa, n = Frecuencia, t = Tiempo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-xl font-bold mb-6 text-white">
+                    <i class="fas fa-chart-line mr-2"></i>Visualización del Crecimiento Exponencial
+                </h3>
+                <div id="graficoCompuesto" class="h-96"></div>
+            </div>
+            
+            <!-- Comparison Chart -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-xl font-bold mb-6 text-white">
+                    <i class="fas fa-balance-scale mr-2"></i>Comparación: Simple vs Compuesto
+                </h3>
+                <div id="graficoComparacion" class="h-96"></div>
+            </div>
+        </div>
+
+        <!-- Footer mejorado con autor -->
+        <footer class="text-center mt-16 py-8 border-t border-white border-opacity-20">
+            <div class="mb-4">
+                <p class="text-white text-lg mb-2">
+                    <i class="fas fa-user-circle mr-2 text-yellow-300"></i>
+                    <strong>Autor:</strong> <span class="text-yellow-300 font-bold">Jhonatan Chicaiza</span>
+                </p>
+                <p class="text-gray-200">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Calculadora Financiera Pro - Herramienta profesional para análisis financiero
+                </p>
+            </div>
+            <p class="text-gray-300 text-sm">
+                Desarrollada con tecnología avanzada para cálculos precisos y visualizaciones interactivas
+            </p>
+            <div class="mt-4 flex justify-center space-x-4">
+                <span class="text-xs text-gray-400">© 2024 - Todos los derechos reservados</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
